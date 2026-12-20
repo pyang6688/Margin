@@ -585,6 +585,15 @@
     );
     return s;
   }
+  function foldFromRow(id, closePeek = false) {
+    if (closePeek) togglePeek(id);
+    else change(id, 'fold');
+    // After folding a many-screen reply from its footer, keep its summary reachable.
+    const tools = current(id)?.tools;
+    if (tools?.isConnected && tools.hasAttribute('data-mg-summary')) {
+      tools.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+    }
+  }
   function inline(id) {
     if (settings.folds[id] === 'fold' && !peek.has(id)) return summary(id);
     const row = el('div', 'inline'),
@@ -592,10 +601,10 @@
     if (peek.has(id))
       row.append(
         el('span', 'bubble', 'Preview'),
-        btn('fold', 'Close peek', 'Close peek', () => togglePeek(id), 'positive'),
+        btn('fold', 'Close peek', 'Close peek', () => foldFromRow(id, true), 'positive'),
         btn('open', 'Keep open', 'Keep expanded', () => change(id, '')),
       );
-    else row.append(btn('fold', 'Collapse', 'Collapse exchange', () => change(id, 'fold')));
+    else row.append(btn('fold', 'Collapse', 'Collapse exchange', () => foldFromRow(id)));
     row.append(
       btn(
         'pin',
@@ -639,7 +648,9 @@
     for (const n of targets) n.setAttribute('data-mg-off', '');
   }
   function release(p) {
+    MarginPlacement.forget(p);
     p.tools?.remove();
+    p.tail?.remove();
     p.qcopy?.remove();
     p.acopy?.remove();
     for (const n of [...p.roots, p.q, ...p.parts]) {
@@ -657,50 +668,65 @@
         root.removeAttribute('data-mg-fold');
         root.toggleAttribute('data-mg-off', true);
       }
-      for (const name of ['tools', 'qcopy', 'acopy']) {
+      MarginPlacement.forget(p);
+      for (const name of ['tools', 'tail', 'qcopy', 'acopy']) {
         p[name]?.remove();
         p[name] = null;
       }
-      p.sig = '';
       return;
     }
     const folded = settings.folds[id] === 'fold' && !peek.has(id);
     const hidden = settings.folds[id] === 'hide';
-    const tools = p.tools || (p.tools = host('margin-actions'));
-    // In a windowed transcript keep the marker inside the measured turn.
     const inside = first !== p.q && ![...first.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
-    const sig = [
-      folded,
-      hidden,
-      peek.has(id),
-      settings.open && settings.pin === id,
-      folded ? shorten(savedLabel(id), 120) : '',
-    ].join('|');
-    if (p.sig !== sig) {
-      p.sig = sig;
-      tools.shadowRoot.replaceChildren(inline(id));
-      tools.toggleAttribute(
-        'data-mg-small',
-        !folded && !peek.has(id) && !(settings.open && settings.pin === id),
-      );
-      tools.toggleAttribute('data-mg-summary', folded);
-    }
     first.toggleAttribute('data-mg-fold', inside && folded);
     for (const r of roots) r.toggleAttribute('data-mg-off', hidden || (folded && (!inside || r !== first)));
-    if (!folded && !hidden) {
-      revision(p, 'q', [p.q]);
-      revision(p, 'a', p.parts);
-    } else {
+    if (hidden || folded) {
+      MarginPlacement.forget(p);
+      p.tail?.remove();
       p.qcopy?.remove();
       p.acopy?.remove();
     }
-    if (hidden) tools.remove();
-    else if (inside) {
-      if (first.firstChild !== tools) first.prepend(tools);
-    } else {
-      const before = p.qcopy?.isConnected ? p.qcopy : first;
-      if (tools.nextSibling !== before) before.before(tools);
+    if (hidden) {
+      p.tools?.remove();
+      return;
     }
+
+    // Both surfaces dispatch to the same exchange ID and share state. A folded
+    // pair has just one summary, kept inside the measured turn where possible.
+    const sig = JSON.stringify([
+      folded,
+      peek.has(id),
+      settings.open && settings.pin === id,
+      folded ? shorten(savedLabel(id), 120) : '',
+    ]);
+    const controls = (key, position) => {
+      const bar = p[key] || (p[key] = host('margin-actions'));
+      if (bar.sig !== sig) {
+        bar.sig = sig;
+        bar.dataset.mgPlace = position;
+        bar.setAttribute('role', 'group');
+        bar.setAttribute('aria-label', 'Margin ' + position + ' controls');
+        bar.toggleAttribute('data-mg-summary', folded);
+        bar.toggleAttribute(
+          'data-mg-small',
+          !folded && !peek.has(id) && !(settings.open && settings.pin === id),
+        );
+        bar.shadowRoot.replaceChildren(inline(id));
+      }
+      return bar;
+    };
+    const prompt = controls('tools', folded ? 'summary' : 'prompt');
+    if (folded) {
+      for (const attr of ['data-mg-joined', 'data-mg-compact', 'data-mg-tiny']) prompt.removeAttribute(attr);
+      if (inside) {
+        if (first.firstChild !== prompt) first.prepend(prompt);
+      } else if (prompt.nextSibling !== first) first.before(prompt);
+      return;
+    }
+    revision(p, 'q', [p.q]);
+    revision(p, 'a', p.parts);
+    if (p.parts.length) controls('tail', 'answer');
+    MarginPlacement.place(p);
   }
 
   // Keep read-only copies just for this visit, so a reference can outlive a virtualized turn.
@@ -1134,6 +1160,9 @@
     attributes: true,
     attributeFilter: [
       'data-turn-key',
+      'data-testid',
+      'aria-label',
+      'title',
       'data-chatgpt-search-unit-key',
       'data-user-message-bubble',
       'data-message-id',

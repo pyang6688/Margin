@@ -95,3 +95,24 @@ margin-ui {
     width: 100% !important;
   }
 }
+
+/* Join the existing action strip without resizing or moving any native controls. */
+margin-actions[data-mg-joined] {
+  display: inline-flex !important;
+  align-items: center;
+  vertical-align: middle;
+  width: max-content !important;
+  max-width: 100% !important;
+  flex: 0 0 auto !important;
+  margin: 0 3px !important;
+  padding: 0 !important;
+  align-self: center;
+  pointer-events: auto;
+}
+margin-actions[data-mg-place='prompt']:not([data-mg-joined]) {
+  margin-top: 3px !important;
+  margin-bottom: 9px !important;
+}
+margin-actions[data-mg-place='answer']:not([data-mg-joined]) {
+  margin-bottom: 12px !important;
+}

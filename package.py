@@ -6,7 +6,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "extension"
 files = [
-    "manifest.json", "chat.js", "page.css", "popup.css", "popup.html", "popup.js",
+    "manifest.json", "chat.js", "placement.js", "page.css", "popup.css", "popup.html", "popup.js",
     "practice.css", "practice.html", "practice.js", "reader.js", "state.js", "theme.js",
     "icons/16.png", "icons/32.png", "icons/48.png", "icons/128.png",
     "vendor/auto-render.min.js", "vendor/katex.min.js", "vendor/KaTeX-LICENSE.txt",

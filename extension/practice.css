@@ -141,7 +141,7 @@ ul {
   padding: 2px 0 15px;
 }
 [data-user-message-bubble] {
-  margin: 4px 0 18px auto;
+  margin: 4px 0 5px auto;
   padding: 9px 16px;
   border-radius: 18px 18px 4px;
   background: #ecf2ef;
@@ -194,4 +194,34 @@ math {
   footer {
     font-size: 11px;
   }
+}
+
+.sample-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin: 0 0 16px;
+  gap: 2px;
+}
+.sample-actions > button {
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  color: #5b6763;
+  padding: 6px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.sample-actions > button:hover {
+  background: #e5f3ed;
+}
+.sample-actions > button svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  width: 17px;
+  height: 17px;
 }

@@ -16,6 +16,7 @@ const MarginTheme = (() => {
     back: 'M10 5l-6 6 6 6M4 11h10q6 0 6 7',
     down: 'M6 9l6 6 6-6',
     library: 'M4 4h16v5H4zM5 9v11h14V9M10 13h4',
+    copy: 'M8 10a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2zM15 5v-.5A1.5 1.5 0 0 0 13.5 3h-9A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H5',
     check: 'M4 12l5 5L20 6',
     next: 'M6 18L18 6M7 6h11v11',
     minus: 'M5 12h14',
@@ -78,6 +79,11 @@ const MarginTheme = (() => {
       'dialog{padding:21px;border:1px solid var(--line);background:var(--paper);border-radius:19px;width:min(540px,94vw);max-width:95vw;color:var(--ink);box-shadow:0 24px 85px #0002}dialog::backdrop{background:#10231e52;backdrop-filter:blur(2px)}.overlayHeader{margin-bottom:12px}.overlayHeader h2{font-size:18px;margin:0;letter-spacing:-.025em}.footer{margin-top:17px;justify-content:end}.footer button{padding:7px 13px}.help{color:var(--muted);font-size:13px;line-height:1.5;margin:8px 0 14px}textarea{resize:vertical;background:var(--wash);border:1px solid var(--line);padding:12px;width:100%;border-radius:9px;min-height:170px;max-height:50vh;font-size:14px;line-height:1.6}.items{max-height:55vh;overflow:auto}.item{padding:10px 0;border-top:1px solid var(--line);gap:12px}.item button{background:var(--wash);color:var(--brand)}',
       '.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);border-radius:12px;padding:9px 13px;box-shadow:var(--shade);background:#172f28;color:white;z-index:2147483640;max-width:88vw;gap:12px;font-weight:500}.toast button{color:#9fe8cb;font-weight:650;padding:4px 6px;min-height:24px}.toast button:hover{background:#285445}.toast svg{width:15px;height:15px}',
       '@media(max-width:750px){.bar{right:8px}.bar.practice{right:10px}.paneTop{padding:0 10px;min-height:48px;gap:2px}.summary{margin-inline:4px}.summary .optional span{display:none}.inline{padding-inline:4px}.mark{font-size:14px}.strip{padding:6px 12px;min-height:40px}}',
+      ':host([data-mg-place="prompt"]) .inline{justify-content:flex-end;margin:0;padding:0}:host([data-mg-place="answer"]) .inline{justify-content:flex-start;margin:3px 0 0;padding:0}',
+      ':host([data-mg-joined]) .inline{border-inline-start:1px solid var(--line);container-type:normal;flex-wrap:nowrap;gap:1px;min-height:0;margin:0;padding:0 0 0 4px;display:inline-flex;align-items:center;line-height:1;white-space:nowrap}',
+      ':host([data-mg-joined]) .inline button{min-height:26px;padding:3px 6px;gap:5px;font-size:12px;flex:none}:host([data-mg-joined]) .inline svg{width:15px;height:15px}:host([data-mg-joined]) .inline button.only{padding:4px}',
+      ':host([data-mg-compact]) .inline button span,:host([data-mg-compact]) .inline .bubble{display:none}:host([data-mg-compact]) .inline button{padding:4px;min-height:26px;min-width:26px}',
+      ':host([data-mg-tiny]) .inline{gap:0;padding-left:1px}:host([data-mg-tiny]) .inline button{min-width:21px;min-height:22px;padding:2px}:host([data-mg-tiny]) .inline svg{width:14px;height:14px}',
     ].join('\n'),
   );
   function host(tag) {

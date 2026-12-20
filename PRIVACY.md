@@ -1,6 +1,6 @@
 # Margin privacy policy
 
-Version 1.1 · 20 December 2026 · [pyang6688](https://github.com/pyang6688)
+Version 1.2 · 20 December 2026 · [pyang6688](https://github.com/pyang6688)
 
 Margin runs locally in your browser. Its developer receives no conversation content, account information, analytics or usage reports from the extension.
 
@@ -9,6 +9,8 @@ Margin runs locally in your browser. Its developer receives no conversation cont
 Margin runs its reading controls on `https://chatgpt.com/*`. It reads the loaded conversation, including questions, answers, the conversation path and message identifiers, to pair messages and show a second view. The reference pane uses a temporary in-memory copy of loaded content. When message IDs are missing, Margin derives a short identifier from the question and its occurrence count.
 
 The optional **Two live tabs in Chrome** command opens the current conversation URL in a second tab. ChatGPT then loads that page as usual. Margin does not send prompts or change your account history.
+
+The offline practice chat copies a sample question to the clipboard only when you click its **Copy** button. Margin does not read the clipboard.
 
 ## Local storage
 
