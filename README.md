@@ -4,7 +4,6 @@
 
 [Download Margin 1.1](https://github.com/pyang6688/Margin/raw/refs/heads/main/dist/Margin-1.1.zip) · [Privacy](PRIVACY.md) · [Report an issue](https://github.com/pyang6688/Margin/issues) · By [pyang6688](https://github.com/pyang6688)
 
-![Margin showing a derivation next to pinned notation in the bundled practice chat](assets/split-view.png)
 
 ## Install in desktop Chrome
 
