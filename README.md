@@ -41,4 +41,4 @@ Only loaded messages are available to the reader. In a long thread, scroll the o
 
 The [extension](extension) folder runs as distributed. Run `python3 package.py` from the repository root to rebuild the ZIP. The script uses the Python standard library. The bundled [KaTeX license](extension/vendor/KaTeX-LICENSE.txt) covers the math renderer and its auto-render plugin.
 
-Margin is an independent extension by **pyang6688** and is unaffiliated with OpenAI.
+
