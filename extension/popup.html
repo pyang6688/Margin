@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Margin</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <img src="icons/48.png" alt="" width="32" height="32" />
+      <div>
+        <h1>Margin</h1>
+        <span>1.1 · by pyang6688</span>
+      </div>
+    </header>
+    <section>
+      <div id="state" role="status">Checking this tab…</div>
+      <button class="primary" id="split" disabled>Split this chat</button>
+      <button id="hidden" disabled>Hidden exchanges</button>
+      <button id="native" hidden>Two live tabs in Chrome</button>
+      <button id="practice">Open practice chat</button>
+    </section>
+    <section>
+      <h2>Local backup</h2>
+      <p>Includes chat and message IDs, preferences and any edits you wrote. Keep the file private.</p>
+      <div class="row"><button id="export">Export JSON</button><button id="import">Import JSON</button></div>
+      <input type="file" id="file" accept=".json,application/json" hidden />
+      <div id="verify" hidden>
+        <p id="summary"></p>
+        <div class="row">
+          <button id="cancel">Cancel</button><button class="primary" id="apply">Import</button>
+        </div>
+      </div>
+      <p id="info" role="status"></p>
+    </section>
+    <script src="state.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

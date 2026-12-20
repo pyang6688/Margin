@@ -1,0 +1,97 @@
+/* Scope changes to the reader while active. Do not replace or relocate host content. */
+html[data-mg-axis] {
+  --mg-width: 100vw;
+  --mg-height: 100dvh;
+  width: var(--mg-width) !important;
+  height: var(--mg-height) !important;
+  margin: 0 !important;
+}
+html[data-mg-axis='side'] {
+  --mg-width: calc(100vw - var(--mg-size));
+}
+html[data-mg-axis='stack'] {
+  --mg-height: calc(100dvh - var(--mg-size));
+}
+html[data-mg-axis] body {
+  margin: 0 !important;
+  width: var(--mg-width) !important;
+  height: var(--mg-height) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+html[data-mg-axis='side'] [data-mg-fit] {
+  min-width: 0 !important;
+  max-width: var(--mg-width) !important;
+}
+html[data-mg-axis='stack'] [data-mg-fit] {
+  min-height: 0 !important;
+  max-height: var(--mg-height) !important;
+}
+html[data-mg-axis='side'] [data-mg-edge] {
+  right: var(--mg-size) !important;
+  width: auto !important;
+}
+html[data-mg-axis='stack'] [data-mg-edge] {
+  bottom: var(--mg-size) !important;
+  height: auto !important;
+}
+html[data-mg-drag],
+html[data-mg-drag] * {
+  user-select: none !important;
+  cursor: inherit !important;
+}
+html[data-mg-drag='side'] {
+  cursor: col-resize !important;
+}
+html[data-mg-drag='stack'] {
+  cursor: row-resize !important;
+}
+html [data-mg-off],
+html [data-mg-fold] > :not(margin-actions) {
+  display: none !important;
+}
+html [data-mg-fold] {
+  display: block !important;
+  height: auto !important;
+  max-height: none !important;
+  margin-block: 0 !important;
+  padding-block: 0 !important;
+  min-height: 0 !important;
+  content-visibility: visible !important;
+}
+margin-actions,
+margin-revision {
+  display: block !important;
+  box-sizing: border-box !important;
+  width: 100% !important;
+  flex: 0 0 auto;
+  min-width: 0;
+}
+margin-actions {
+  max-width: 49rem !important;
+  margin-inline: auto !important;
+}
+margin-actions[data-mg-small] {
+  opacity: 0.92;
+  transition: opacity 0.12s;
+}
+*:hover > margin-actions[data-mg-small],
+margin-actions[data-mg-small]:focus-within {
+  opacity: 1;
+}
+margin-ui {
+  display: block;
+  height: 0;
+  width: 0;
+}
+@media print {
+  margin-ui,
+  margin-actions:not([data-mg-summary]) {
+    display: none !important;
+  }
+  html[data-mg-axis],
+  html[data-mg-axis] body {
+    height: auto !important;
+    width: 100% !important;
+  }
+}

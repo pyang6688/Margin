@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" class="light"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Margin · Practice chat</title>
+<link rel="stylesheet" href="practice.css">
+<link rel="stylesheet" href="page.css">
+</head><body>
+<main>
+<header><div class="logo"><span></span></div><b>Margin</b><span class="vline"></span><span>Practice chat</span><div class="spacer"></div><button id="reset">Start over</button></header>
+<div class="scroll" data-app-action-timeline-scroll role="region" aria-label="Sample chat">
+<div class="thread" data-thread-find-target="conversation">
+<div class="intro"><div class="kicker">Offline sample</div><h1>Policy gradients</h1><p>Keep the notation in view as you read the proof. Drag the divider to resize the panes.</p></div>
+<div data-turn-key="setup">
+  <div data-chatgpt-search-unit-key="sample:0:user" data-chatgpt-search-message-ids="setup"><div data-user-message-bubble="true">What notation do we need?</div></div>
+  <div data-content-search-unit-key="sample:1:assistant"><div data-response-body>
+    <h2>Notation</h2>
+    <p>Fix a prompt \(x\). A language model with parameters \(\theta\) samples a response \(y=(y_1,\ldots,y_T)\).</p>
+    <ul><li>\(T\) is the number of tokens in the response.</li><li>\(\pi_\theta(y\mid x)\) is the probability assigned to the whole response.</li><li>\(R(x,y)\) is a scalar reward. Here the reward function is fixed.</li></ul>
+    <h3>Objective</h3>
+    <p>Maximize the average reward under the model’s own response distribution.</p>
+    <p>\[J(\theta)=\mathbb E_{y\sim\pi_\theta(\cdot\mid x)}[R(x,y)].\]</p>
+    <h3>Autoregressive factorization</h3>
+    <p>The probability of the response factors into conditional token probabilities.</p>
+    <p>\[\pi_\theta(y\mid x)=\prod_{t=1}^{T}\pi_\theta(y_t\mid x,y_{&lt;t}).\]</p>
+    <p>The prefix \(y_{&lt;t}\) contains the tokens before position \(t\). The prompt remains fixed throughout the derivation.</p>
+    <h3>Assumptions</h3><p>Assume differentiability, positive probabilities on a fixed support and a valid exchange of the gradient and the sum. For a finite vocabulary and a fixed maximum length, the sum is finite.</p>
+  </div></div>
+</div>
+<div data-turn-key="proof">
+ <div data-chatgpt-search-unit-key="sample:2:user" data-chatgpt-search-message-ids="proof"><div data-user-message-bubble="true">How do we derive the policy gradient?</div></div>
+ <div data-content-search-unit-key="sample:3:assistant"><div data-response-body>
+  <p>Write the expectation as a sum. The reward is fixed, so only the response probability depends on \(\theta\).</p>
+  <p>\[\begin{aligned}\nabla_\theta J(\theta)&amp;=\sum_y R(x,y)\,\nabla_\theta\pi_\theta(y\mid x)\\&amp;=\sum_y \pi_\theta(y\mid x)R(x,y)\,\nabla_\theta\log\pi_\theta(y\mid x).\end{aligned}\]</p>
+  <p>The second line uses \(\nabla_\theta p=p\,\nabla_\theta\log p\) for \(p&gt;0\). We can now sample responses to estimate the gradient.</p>
+ </div></div>
+</div>
+<div data-turn-key="meaning">
+ <div data-chatgpt-search-unit-key="sample:4:user" data-chatgpt-search-message-ids="meaning"><div data-user-message-bubble="true">What does the prefix before token t mean?</div></div>
+ <div data-content-search-unit-key="sample:5:assistant"><div data-response-body><p>The prefix \(y_{&lt;t}=(y_1,\ldots,y_{t-1})\) is everything the model has generated before token \(t\). For the third token, it consists of the first two tokens.</p></div></div>
+</div>
+<div data-turn-key="tokens">
+ <div data-chatgpt-search-unit-key="sample:6:user" data-chatgpt-search-message-ids="tokens"><div data-user-message-bubble="true">How does a single reward affect each token?</div></div>
+ <div data-content-search-unit-key="sample:7:assistant"><div data-response-body>
+   <p>Taking logs turns the product of token probabilities into a sum. Differentiating gives</p>
+   <p>\[\nabla_\theta\log\pi_\theta(y\mid x)=\sum_{t=1}^T\nabla_\theta\log\pi_\theta(y_t\mid x,y_{&lt;t}).\]</p>
+   <p>For a sampled response, each term receives the same sequence reward. Its gradient still depends on that token and its prefix.</p>
+ </div></div>
+</div>
+<div data-turn-key="baseline">
+ <div data-chatgpt-search-unit-key="sample:8:user" data-chatgpt-search-message-ids="baseline"><div data-user-message-bubble="true">Why can we subtract a baseline?</div></div>
+ <div data-content-search-unit-key="sample:9:assistant"><div data-response-body>
+   <p>Let \(b(x)\) be a scalar independent of the sampled response. In the gradient estimator, treat it as constant. Then</p>
+   <p>\[\begin{aligned}\mathbb E_y[b(x)\nabla_\theta\log\pi_\theta(y\mid x)]&amp;=b(x)\nabla_\theta\sum_y\pi_\theta(y\mid x)\\&amp;= b(x)\nabla_\theta 1=0.\end{aligned}\]</p>
+   <p>Subtracting \(b(x)\) leaves the expected gradient unchanged. A well-chosen baseline can reduce its variance.</p>
+ </div></div>
+</div>
+</div>
+</div>
+<footer>Sample messages only. Reload to check which changes were saved.</footer>
+</main>
+<script src="vendor/katex.min.js"></script>
+<script src="vendor/auto-render.min.js"></script>
+<script src="state.js"></script>
+<script src="chat.js"></script>
+<script src="theme.js"></script>
+<script src="practice.js"></script>
+<script src="reader.js"></script>
+</body></html>
