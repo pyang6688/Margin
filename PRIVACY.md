@@ -1,6 +1,6 @@
 # Margin privacy policy
 
-Version 1.2 · 20 December 2026 · [pyang6688](https://github.com/pyang6688)
+Version 1.2.1 · 21 December 2026 · [pyang6688](https://github.com/pyang6688)
 
 Margin runs locally in your browser. Its developer receives no conversation content, account information, analytics or usage reports from the extension.
 

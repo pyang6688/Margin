@@ -1045,12 +1045,53 @@
     saved = '';
     transcript = null;
   }
+  // On remount, a previously folded exchange can be measured at its full height
+  // before this scan. Keep a visible turn fixed while restoring saved folds.
+  function preserveReadingPosition(pairs) {
+    if (!active.size) return;
+    const changing = new Set();
+    for (const p of pairs) {
+      const hide = removed(p.id) || settings.folds[p.id] === 'hide';
+      const fold = settings.folds[p.id] === 'fold' && !peek.has(p.id);
+      if (!hide && !fold) continue;
+      for (const node of p.roots) {
+        if (!node.hasAttribute('data-mg-off') && !node.hasAttribute('data-mg-fold')) changing.add(node);
+      }
+    }
+    if (!changing.size) return;
+    const doc = document.scrollingElement;
+    let box = transcript;
+    while (box && box !== doc) {
+      if (box.scrollHeight > box.clientHeight && /^(auto|scroll|overlay)$/.test(getComputedStyle(box).overflowY))
+        break;
+      box = box.parentElement;
+    }
+    if (!box || box.scrollTop <= 0 || box.scrollHeight - box.clientHeight - box.scrollTop <= 1) return;
+    const origin = () => box === doc ? 0 : box.getBoundingClientRect().top + box.clientTop;
+    const top = origin(), bottom = top + box.clientHeight;
+    if (![...changing].some(n => n.getBoundingClientRect().top < top)) return;
+    for (const p of pairs) {
+      for (const node of p.roots) {
+        if (changing.has(node)) continue;
+        const rect = node.getBoundingClientRect();
+        if (rect.height <= 0 || rect.bottom <= top || rect.top >= bottom) continue;
+        const y = rect.top - top;
+        return () => {
+          if (!box.isConnected || !box.contains(node) || !node.getClientRects().length) return;
+          // Native anchoring can already have compensated for some or all of the change.
+          const delta = node.getBoundingClientRect().top - origin() - y;
+          if (delta < -1) box.scrollBy({ top: delta, behavior: 'instant' });
+        };
+      }
+    }
+  }
   function mount(surface) {
     transcript = surface.root;
     const pairs = C.collect(transcript).filter((p) => {
       const old = priorNodes.get(p.q);
       return !old || old.chat === chat || old.id !== p.id || old.text !== C.plain(p.q);
     });
+    const restorePosition = preserveReadingPosition(pairs);
     const next = new Map(
       pairs.map((p) => {
         p.dirty = true;
@@ -1088,6 +1129,7 @@
       if (text || !titles.has(id)) titles.set(id, text || 'Question');
     }
     refresh();
+    restorePosition?.();
   }
   async function scan() {
     stage = 0;

@@ -3,7 +3,7 @@
   "name": "Margin • Split and fold for ChatGPT",
   "short_name": "Margin",
   "description": "Read two parts of one chat. Pin, fold, edit or remove Q&A pairs from your local view. ChatGPT keeps the original history.",
-  "version": "1.2",
+  "version": "1.2.1",
   "author": "pyang6688",
   "homepage_url": "https://github.com/pyang6688/Margin",
   "minimum_chrome_version": "120",
