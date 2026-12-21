@@ -56,6 +56,16 @@
     stage = 0;
   let lastExternal = null;
   const priorNodes = new WeakMap();
+  // Only for this visit. A recycled row may regain its message ID a frame
+  // after it regains the prompt. Never match by position or prompt alone.
+  const knownTurns = new Map();
+  let lastOffsets = new WeakMap();
+  function recoverId(key, question) {
+    const id = knownTurns.get(key);
+    if (id && settings.folds[id] === 'fold' && titles.get(id) && titles.get(id) === C.plain(question))
+      return id.slice(2);
+    return '';
+  }
   const savedLabel = (id) => settings.edits[id + ':q'] || titles.get(id) || 'Exchange …' + id.slice(-6);
   const shorten = (t, len = 96) => {
     const s = t.replace(/\s+/g, ' ').trim();
@@ -193,6 +203,10 @@
       closeMenu();
   }
   document.addEventListener('scroll', dismissMovedMenu, true);
+  document.addEventListener('scroll', (e) => {
+    const box = e.target === document ? document.scrollingElement : e.target;
+    if (loaded && box?.contains(transcript)) lastOffsets.set(box, box.scrollTop);
+  }, { capture: true, passive: true });
   pages.addEventListener('scroll', dismissMovedMenu);
   document.addEventListener(
     'keydown',
@@ -647,7 +661,7 @@
     }
     for (const n of targets) n.setAttribute('data-mg-off', '');
   }
-  function release(p) {
+  function release(p, keepFold) {
     MarginPlacement.forget(p);
     p.tools?.remove();
     p.tail?.remove();
@@ -655,7 +669,7 @@
     p.acopy?.remove();
     for (const n of [...p.roots, p.q, ...p.parts]) {
       n.removeAttribute('data-mg-off');
-      n.removeAttribute('data-mg-fold');
+      if (n !== keepFold) n.removeAttribute('data-mg-fold');
     }
   }
   function decorate(p) {
@@ -719,7 +733,7 @@
     if (folded) {
       for (const attr of ['data-mg-joined', 'data-mg-compact', 'data-mg-tiny']) prompt.removeAttribute(attr);
       if (inside) {
-        if (first.firstChild !== prompt) first.prepend(prompt);
+        if (prompt.parentNode !== first) first.prepend(prompt);
       } else if (prompt.nextSibling !== first) first.before(prompt);
       return;
     }
@@ -995,8 +1009,10 @@
         );
     }
   }
+  let hasSavedRows = false;
   function refresh() {
     if (!loaded || !chat) return;
+    hasSavedRows = Object.keys(settings.folds).length > 0 || Object.keys(settings.deleted).length > 0;
     for (const id of Object.keys(settings.deleted)) {
       snapshots.delete(id);
       peek.delete(id);
@@ -1028,6 +1044,9 @@
       release(p);
     }
     active.clear();
+    knownTurns.clear();
+    lastOffsets = new WeakMap();
+    hasSavedRows = false;
     peek.clear();
     snapshots.clear();
     titles.clear();
@@ -1067,6 +1086,11 @@
       box = box.parentElement;
     }
     if (!box || box.scrollTop <= 0 || box.scrollHeight - box.clientHeight - box.scrollTop <= 1) return;
+    // If the host has not raised scrollTop for the transient full-height
+    // row, folding it already restores the old view. Subtracting its height
+    // again would move the reader upward once per replacement.
+    const previous = lastOffsets.get(box);
+    if (previous !== undefined && box.scrollTop <= previous + 1) return;
     const origin = () => box === doc ? 0 : box.getBoundingClientRect().top + box.clientTop;
     const top = origin(), bottom = top + box.clientHeight;
     if (![...changing].some(n => n.getBoundingClientRect().top < top)) return;
@@ -1080,14 +1104,21 @@
           if (!box.isConnected || !box.contains(node) || !node.getClientRects().length) return;
           // Native anchoring can already have compensated for some or all of the change.
           const delta = node.getBoundingClientRect().top - origin() - y;
-          if (delta < -1) box.scrollBy({ top: delta, behavior: 'instant' });
+          if (delta < -1) {
+            const target = box.scrollTop + delta;
+            // scrollHeight rounds fractional heights. Avoid accumulating a
+            // pixel of drift when the same turn is repeatedly recycled.
+            const exact = previous !== undefined && Math.abs(target - previous) <= 1;
+            box.scrollTo({ top: exact ? previous : target, behavior: 'instant' });
+          }
+          lastOffsets.set(box, box.scrollTop);
         };
       }
     }
   }
   function mount(surface) {
     transcript = surface.root;
-    const pairs = C.collect(transcript).filter((p) => {
+    const pairs = C.collect(transcript, recoverId).filter((p) => {
       const old = priorNodes.get(p.q);
       return !old || old.chat === chat || old.id !== p.id || old.text !== C.plain(p.q);
     });
@@ -1110,7 +1141,12 @@
         p.parts.every((n, i) => n === old.parts[i])
       )
         next.set(id, old);
-      else release(old);
+      else if (p && old.tools?.hasAttribute('data-mg-summary') && settings.folds[id] === 'fold' && !peek.has(id)) {
+        // Keep the existing row and controls if just the answer subtree changed.
+        p.tools = old.tools;
+        old.tools = null;
+        release(old, p.roots[0]);
+      } else release(old);
     }
     active = next;
     let prev = '';
@@ -1124,6 +1160,7 @@
         else order.push(id);
       }
       prev = id;
+      if (p.turnKey) knownTurns.set(p.turnKey, id);
       if (removed(id)) continue;
       const text = C.plain(p.q);
       if (text || !titles.has(id)) titles.set(id, text || 'Question');
@@ -1164,8 +1201,10 @@
     if (stage) return;
     stage = setTimeout(scan, wait);
   }
+  let immediateScans = 0;
   const observer = new MutationObserver((records) => {
     let needsScan = false;
+    let restoreNow = false;
     for (const r of records) {
       if (r.type === 'attributes' && r.target === html) {
         if (r.attributeName === 'class' || r.attributeName === 'data-theme')
@@ -1177,12 +1216,18 @@
         continue;
       if (
         r.type === 'childList' &&
-        r.addedNodes.length &&
         [...r.addedNodes, ...r.removedNodes].every(
           (a) => a.nodeType === 1 && a.matches('margin-ui,margin-actions,margin-revision'),
         )
-      )
+      ) {
+        // If the page removed just our summary, repair it. Ignore moves and
+        // removals that we made while switching between open and folded.
+        if (n.hasAttribute('data-mg-fold') && !n.querySelector(':scope > margin-actions[data-mg-summary]'))
+          needsScan = restoreNow = true;
         continue;
+      }
+      if (!restoreNow && hasSavedRows && (transcript?.contains(n) || !transcript?.isConnected))
+        restoreNow = C.insertsTurn(r);
       if (settings.open) {
         for (const p of active.values()) {
           if (p.parts.some((part) => part.contains(n))) {
@@ -1193,7 +1238,14 @@
       }
       needsScan = true;
     }
-    if (needsScan) queue();
+    // Restore saved folds before the first paint or ResizeObserver measurement.
+    // Limit same-task reentry if another observer keeps replacing our changes.
+    if (restoreNow && loaded && immediateScans < 3) {
+      immediateScans++;
+      if (immediateScans === 1) setTimeout(() => { immediateScans = 0; }, 0);
+      clearTimeout(stage);
+      scan();
+    } else if (needsScan) queue();
   });
   observer.observe(document.body, {
     childList: true,
@@ -1208,6 +1260,9 @@
       'data-chatgpt-search-unit-key',
       'data-user-message-bubble',
       'data-message-id',
+      'data-turn-id',
+      'data-content-search-message-ids',
+      'data-chatgpt-selection-message-id',
       'data-content-search-unit-key',
       'data-message-author-role',
       'data-chatgpt-search-message-ids',

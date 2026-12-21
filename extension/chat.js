@@ -91,7 +91,19 @@ const MarginChat = (() => {
       ]) || n
     );
   }
-  function collect(root) {
+  // The host can insert a whole window of turns at once. Distinguish these
+  // mutations from token streaming, tooltip changes and our own controls.
+  function insertsTurn(r) {
+    if (r.type === 'attributes')
+      return r.attributeName !== 'title' && r.attributeName !== 'aria-label' &&
+        (r.attributeName !== 'data-testid' || r.target.matches(legacy));
+    if (r.type !== 'childList') return false;
+    for (const n of r.addedNodes) {
+      if (n.nodeType === 1 && (n.matches(allQ) || n.querySelector(allQ))) return true;
+    }
+    return false;
+  }
+  function collect(root, recoverId) {
     const out = [],
       counts = new Map();
     let pair = null;
@@ -107,7 +119,8 @@ const MarginChat = (() => {
         const u = first(n, [units('user'), bubble]) || n;
         const q = body(u, true);
         const tk = n.getAttribute('data-turn-key');
-        let id = identity(u) || (valid(tk) ? tk : '') || n.getAttribute('data-turn-id');
+        const message = identity(u);
+        let id = message || (valid(tk) ? recoverId?.(tk, q) || tk : '') || n.getAttribute('data-turn-id');
         if (!valid(id)) {
           const label = plain(q).trim();
           if (!label) {
@@ -121,6 +134,7 @@ const MarginChat = (() => {
         }
         id = 'q_' + id;
         pair = { id, q, parts: [], roots: [n] };
+        if (message && valid(tk)) pair.turnKey = tk;
         out.push(pair);
         if (n !== q && !n.matches(units('user'))) {
           const found = [...n.querySelectorAll(answerQ)].filter(
@@ -247,5 +261,5 @@ const MarginChat = (() => {
     }
     return el;
   }
-  return { surface, collect, plain, project, typeset, edited, stamp };
+  return { surface, collect, insertsTurn, plain, project, typeset, edited, stamp };
 })();

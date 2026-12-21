@@ -2,13 +2,13 @@
 
 **Read two parts of one ChatGPT conversation at once.** Keep a definition beside a proof, compare two answers, or tuck a side question away without losing your place.
 
-[Download Margin 1.2.1](https://github.com/pyang6688/Margin/raw/refs/heads/main/dist/Margin-1.2.1.zip) · [Privacy](PRIVACY.md) · [Report an issue](https://github.com/pyang6688/Margin/issues) · By [pyang6688](https://github.com/pyang6688)
+[Download Margin 1.2.2](https://github.com/pyang6688/Margin/raw/refs/heads/main/dist/Margin-1.2.2.zip) · [Privacy](PRIVACY.md) · [Report an issue](https://github.com/pyang6688/Margin/issues) · By [pyang6688](https://github.com/pyang6688)
 
-**New in 1.2.1** — Margin keeps your place when older messages load and saved folds are reapplied. This fixes a jump to the bottom of long conversations.
+**New in 1.2.2** — When you scroll up, older Q&As stay collapsed as ChatGPT reloads them. Margin also avoids moving the page when your reading position is already correct.
 
 ## Install in desktop Chrome
 
-1. Download [Margin-1.2.1.zip](https://github.com/pyang6688/Margin/raw/refs/heads/main/dist/Margin-1.2.1.zip) and extract it to a folder you can keep in place.
+1. Download [Margin-1.2.2.zip](https://github.com/pyang6688/Margin/raw/refs/heads/main/dist/Margin-1.2.2.zip) and extract it to a folder you can keep in place.
 2. Open `chrome://extensions` and enable **Developer mode**.
 3. Click **Load unpacked** and select the folder containing `manifest.json`. If you cloned this repository, choose the [extension](extension) folder.
 4. Refresh [ChatGPT](https://chatgpt.com) and open a saved conversation. To try Margin offline, open the extension popup and click **Open practice chat**.
